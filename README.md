@@ -99,3 +99,4 @@ curl -X DELETE http://localhost:8080/api/users/1
 - **Spring Boot App**: Available on port 8080
 
 The application automatically connects to the containerized services using the hostnames defined in docker-compose.yaml.
+# springboot-demo
