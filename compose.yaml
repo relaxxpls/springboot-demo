@@ -8,37 +8,44 @@ services:
       # Mount downloaded files directory for persistence
       - ./src:/app/src
     environment:
-      - POSTGRES_DB=example
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/example
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=password
+      - SPRING_REDIS_HOST=redis
+      - SPRING_REDIS_PORT=6379
     networks:
-      - spring-postgres
+      - app-network
     restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
 
-  db:
+  postgres:
     image: postgres:17
+    ports:
+      - 5432:5432
     restart: unless-stopped
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql/data
     networks:
-      - spring-postgres
+      - app-network
     environment:
       - POSTGRES_DB=example
       - POSTGRES_PASSWORD=password
-    expose:
-      - 5432
 
   redis:
     image: redis:7
+    ports:
+      - 6379:6379
     restart: unless-stopped
     volumes:
       - redis-data:/data
     networks:
-      - spring-postgres
-    expose:
-      - 6379
+      - app-network
 
 volumes:
-  db-data:
+  postgres-data:
   redis-data:
 
 networks:
-  spring-postgres:
+  app-network:

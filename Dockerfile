@@ -1,16 +1,24 @@
-FROM eclipse-temurin:17-jdk-noble
+# Dependencies stage
+FROM eclipse-temurin:17-jdk-noble AS deps
 
-RUN apt-get update && apt-get -y upgrade
-RUN apt-get install -y inotify-tools dos2unix
+# Install system dependencies once
+RUN apt-get update && apt-get -y upgrade && \
+    apt-get install -y inotify-tools && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-
 COPY .mvn/ ./.mvn/
-COPY mvnw pom.xml run.sh ./
+COPY mvnw pom.xml ./
 
-RUN chmod +x mvnw run.sh
 RUN ./mvnw dependency:go-offline -DskipTests
 
-COPY src ./src
+# Development stage
+FROM deps AS dev
 
-CMD ["./run.sh"]
+WORKDIR /app
+COPY --from=deps /root/.m2/repository /root/.m2/repository
+COPY . .
+
+RUN chmod +x docker-entrypoint.sh
+
+ENTRYPOINT ["./docker-entrypoint.sh"]
